@@ -5,9 +5,10 @@ services:
     build:
       context: ./
       dockerfile: docker/Dockerfile
-      target: static-link
+      target: dynamic-link
       labels:
         org.opencontainers.image.source: https://github.com/cnpem/cryo-load-leveler-epics-softioc
       args:
         REPONAME: cryo-load-leveler-epics-softioc
         RUNDIR: /opt/cryo-load-leveler-epics-softioc/iocBoot/ioccryoLeveler
+        RUNTIME_PACKAGES: libpython3.13 python3-numpy
