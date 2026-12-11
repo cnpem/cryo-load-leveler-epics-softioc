@@ -22,20 +22,47 @@ record(calc, "$(P)$(R)$(CRYO_MOD):CLLTotalPower-Mon")
     field(CALC, "A+B")
 }
 
-record(calcout, "$(P)$(R)$(CRYO_MOD):TargetHeaterPwr")
+record(calc, "$(P)$(R)$(CRYO_MOD):TargetHeaterPwr")
 {
     field(DESC, "Heater pwr to reach desired total pwr")
     field(EGU, "W")
-
-    field(SDIS, "$(P)$(R)$(CRYO_MOD):CLLAutoEn-Sel")
-    field(DISV, "0")
 
     field(INPA, "$(P)$(R)$(CRYO_MOD):CLLTotalPower-SP CP")
     field(INPB, "$(P)$(RF_R)$(SRF_CAV):PwrW-Mon CP")
 
     field(CALC, "A-B")
+}
 
-    field(OOPT, "On Change")
+record(calcout, "$(P)$(R)$(CRYO_MOD):DiffHeaterPwr")
+{
+    field(DESC, "Diff from actual and desired heater pwr")
+    field(EGU, "W")
+
+    field(INPA, "$(P)$(R)$(CRYO_MOD):TargetHeaterPwr CP")
+    field(INPB, "$(P)$(R)$(CRYO_MOD):EB$(CRYO_MOD)10_CLLHeaterPower-Mon CP")
+
+    field(CALC, "ABS(A-B)")
+
+    field(OUT, "$(P)$(R)$(CRYO_MOD):CLLOutputFilter PP")
+}
+
+record(ai, "$(P)$(R)$(CRYO_MOD):CLLOutputFilter")
+{
+    field(DESC, "Filter CLL outputs")
+    field(EGU, W)
+    field(DTYP, "Python Device")
+
+    field(SDIS, "$(P)$(R)$(CRYO_MOD):CLLAutoEn-Sel")
+    field(DISV, "0")
+
+    field(INP, "@cll-filter $(P)$(R)$(CRYO_MOD)")
+}
+
+record(ao, "$(P)$(R)$(CRYO_MOD):CLLOutput")
+{
+    field(DESC, "Output to CLL setpoint")
+    field(EGU, W)
+
     field(OUT, "$(P)$(R)$(CRYO_MOD):EB$(CRYO_MOD)10_CLLInternalRefPower-SP")
 }
 
@@ -66,8 +93,6 @@ record(ao, "$(P)$(R)$(CRYO_MOD):CLLPowerDeadband-SP")
 
     field(VAL, "0.1")
     field(PREC, "3")
-
-    field(OUT, "$(P)$(R)$(CRYO_MOD):TargetHeaterPwr.MDEL")
 }
 
 record(ai, "$(P)$(R)$(CRYO_MOD):CLLPowerDeadband-RB")
